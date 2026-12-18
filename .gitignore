@@ -1,0 +1,15 @@
+.venv/
+__pycache__/
+*.pyc
+.env
+config/master_facts.json
+build/
+applications/
+.env
+config/master_facts.json
+build/
+applications/
+history.jsonl
+__pycache__/
+*.py[cod]
+.pytest_cache/
