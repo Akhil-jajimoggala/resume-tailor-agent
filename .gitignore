@@ -13,3 +13,4 @@ history.jsonl
 __pycache__/
 *.py[cod]
 .pytest_cache/
+jd.txt

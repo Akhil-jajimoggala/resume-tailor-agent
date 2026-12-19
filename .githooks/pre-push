@@ -1,0 +1,34 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+remote="$1"
+url="$2"
+zero="0000000000000000000000000000000000000000"
+
+while read -r local_ref local_sha remote_ref remote_sha; do
+  if [ "$local_sha" = "$zero" ]; then
+    continue
+  fi
+
+  # Check if pushing to develop
+  case "$remote_ref" in
+    refs/heads/develop) ;;
+    *) continue ;;
+  esac
+
+  if command -v gitleaks >/dev/null 2>&1; then
+    if [ "$remote_sha" = "$zero" ]; then
+      gitleaks detect --source . --log-opts="$local_sha" --redact --no-banner
+    else
+      gitleaks detect --source . --log-opts="$remote_sha..$local_sha" --redact --no-banner
+    fi
+  else
+    echo "gitleaks not installed; running basic pattern check on pushed range..."
+    range="$local_sha"
+    [ "$remote_sha" != "$zero" ] && range="$remote_sha..$local_sha"
+    if git grep -nE '(AIza[0-9A-Za-z\-_]{35}|sk-[A-Za-z0-9]{20,}|ghp_[A-Za-z0-9]{36}|AKIA[0-9A-Z]{16})' "$local_sha" -- ':!*.md' 2>/dev/null; then
+      echo "BLOCKED: Potential secret detected in commit $local_sha" >&2
+      exit 1
+    fi
+  fi
+done
