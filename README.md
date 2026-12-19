@@ -28,8 +28,9 @@ Tailoring a resume by hand for every role is slow and easy to over-claim on. Thi
 - [x] **Core CLI & gatekeeper.** `jd.txt` and `config/master_facts.json` defaults, blocker exit codes, `--dry-run`
 - [x] **Gemini & schema wiring.** OpenAI-compatible endpoint support, slug normalization, payload verification
 - [x] **PDF & history export.** Resume PDF, cover letter PDF conversion, `history.jsonl` logging
+- [x] **History scrubbing & secret scanning.** Scrubbed `templates/`, `examples/`, and `*.egg-info/` from remote history; added range-safe `.githooks/pre-push` (`gitleaks detect`) and GitHub Actions **Secret Scan**
 - [ ] **Repo hygiene & tests.** Automated unit tests for gatekeeper, schema slots, and path resolution
-- [ ] **CI workflow.** GitHub Actions lint and test checks
+- [ ] **CI workflow.** Expand GitHub Actions beyond Secret Scan to include lint and test checks
 
 ## Architecture
 
@@ -56,13 +57,21 @@ flowchart LR
 | LLM routing | Google AI Studio OpenAI-compatible endpoint (`gemini`), `openrouter/free`, `mock` |
 | Document generation | `python-docx`, `docxtpl` |
 | PDF export | LibreOffice (`soffice --headless`) |
+| Secret scanning | Gitleaks (`gitleaks detect` locally + GitHub Actions **Secret Scan**) |
 
 ## Repository layout
 
+Only code, tests, hooks, and CI workflows are tracked; personal data, templates, and build outputs stay local and gitignored:
+
 ```text
 resume-tailor-agent/
+├── .github/
+│   └── workflows/
+│       └── secret-scan.yml      # GitHub Actions Secret Scan (Gitleaks)
+├── .githooks/
+│   └── pre-push                 # Range-safe local Gitleaks pre-push hook
 ├── config/
-│   └── master_facts.json        # Grounded career facts and slugs
+│   └── master_facts.json        # Grounded career facts and slugs (local/gitignored)
 ├── src/resume_agent/
 │   ├── cli.py                   # CLI entrypoint, defaults, --dry-run, PDF & history hooks
 │   ├── gatekeeper.py            # Pre-LLM JD blocker checks
@@ -70,6 +79,8 @@ resume-tailor-agent/
 │   ├── schemas.py               # Slot-count and payload validation
 │   ├── verifier.py              # Post-tailoring payload checks
 │   └── renderer.py              # Resume DOCX/PDF rendering
+├── templates/                   # Local .docx templates (gitignored)
+├── examples/                    # Local sample inputs (gitignored)
 ├── build/                       # Intermediate files (gitignored)
 ├── applications/                # Generated resume & cover letter PDFs (gitignored)
 ├── jd.txt                       # Pasted job description (gitignored)
@@ -85,6 +96,13 @@ cd resume-tailor-agent
 pipx install -e .
 ```
 
+Enable the local pre-push secret scan hook (requires [Gitleaks](https://github.com/gitleaks/gitleaks)):
+
+```bash
+git config core.hooksPath .githooks
+chmod +x .githooks/pre-push
+```
+
 Create `.env` in the repo root:
 
 ```env
@@ -94,7 +112,7 @@ MODEL_NAME=gemini-3.8-flash
 GEMINI_API_KEY=your_api_key_here
 ```
 
-Paste a job description into `jd.txt`, then run:
+Place your local `config/master_facts.json`, `templates/`, and `jd.txt` files on disk, then run:
 
 ```bash
 set -a && source .env && set +a
@@ -102,16 +120,27 @@ resume-agent --dry-run --cover-letter
 resume-agent --cover-letter
 ```
 
-## Privacy and Git hygiene
+## Privacy, hooks, and Git hygiene
 
-Keep personal data, secrets, and generated artifacts out of Git:
+Keep personal data, secrets, templates, and generated artifacts out of Git:
 
 - `.env`
 - `jd.txt`
 - `history.jsonl`
 - `build/`
 - `applications/`
+- `templates/`
+- `examples/`
+- `*.egg-info/`
 - `config/master_facts.json` (if it contains personal contact details; keep a sanitized sample if needed)
+
+### Secret scanning & troubleshooting
+
+- **Pre-push hook (`.githooks/pre-push`):** Checks commit ranges with `gitleaks detect --source . --redact --exit-code 2 --log-opts=...` and falls back to `--all` when a remote SHA is missing from the local object graph (for example, after `git filter-repo` or a force-push).
+- **CI:** GitHub Actions runs **Secret Scan** on pushes and pull requests.
+- **`fatal: Invalid revision range`:** Confirm the ancestry check (`git cat-file -e` + `git merge-base --is-ancestor`) is present in `.githooks/pre-push`.
+- **`unknown command "git" for "gitleaks"`:** Use `gitleaks detect` rather than `gitleaks git` on v8 builds.
+- **Non-fast-forward push rejection:** Run `git fetch origin`, inspect divergence with `git log --oneline --graph --decorate --left-right origin/develop...HEAD`, and rebase or reset onto `origin/develop`.
 
 ## Author
 
