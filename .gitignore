@@ -1,16 +1,17 @@
+# Virtual environments & build metadata
 .venv/
-__pycache__/
-*.pyc
-.env
-config/master_facts.json
-build/
-applications/
-.env
-config/master_facts.json
-build/
-applications/
-history.jsonl
+*.egg-info/
 __pycache__/
 *.py[cod]
+*.pyc
 .pytest_cache/
+
+# Local secrets, personal facts, and generated outputs
+.env
+config/master_facts.json
 jd.txt
+history.jsonl
+build/
+applications/
+templates/
+examples/
