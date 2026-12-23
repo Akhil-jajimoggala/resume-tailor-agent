@@ -72,6 +72,7 @@ resume-tailor-agent/
 │   └── pre-push                 # Range-safe local Gitleaks pre-push hook
 ├── config/
 │   └── master_facts.json        # Grounded career facts and slugs (local/gitignored)
+├── tests/                       # pytest suite
 ├── src/resume_agent/
 │   ├── cli.py                   # CLI entrypoint, defaults, --dry-run, PDF & history hooks
 │   ├── gatekeeper.py            # Pre-LLM JD blocker checks
@@ -91,7 +92,7 @@ resume-tailor-agent/
 ## Getting started (local)
 
 ```bash
-git clone [https://github.com/Akhil-jajimoggala/resume-tailor-agent.git](https://github.com/Akhil-jajimoggala/resume-tailor-agent.git)
+git clone https://github.com/Akhil-jajimoggala/resume-tailor-agent.git
 cd resume-tailor-agent
 pipx install -e .
 ```
@@ -107,7 +108,7 @@ Create `.env` in the repo root:
 
 ```env
 LLM_PROVIDER=gemini
-OPENAI_BASE_URL=[https://generativelanguage.googleapis.com/v1beta/openai/](https://generativelanguage.googleapis.com/v1beta/openai/)
+OPENAI_BASE_URL=https://generativelanguage.googleapis.com/v1beta/openai/
 MODEL_NAME=gemini-3.8-flash
 GEMINI_API_KEY=your_api_key_here
 ```
