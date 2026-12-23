@@ -1,4 +1,5 @@
 import re
+
 from .schemas import GatekeeperResult, TailoredResume, VerificationReport
 
 BLOCKED_PATTERNS = [
@@ -16,12 +17,14 @@ def run_gatekeeper(jd_text: str) -> GatekeeperResult:
 
 def verify_grounding(payload: TailoredResume, facts_text: str) -> VerificationReport:
     warnings: list[str] = []
-    blob = " ".join([
-        payload.summary,
-        *(f"{b.label}: {b.text}" for b in payload.adroit_bullets),
-        *(f"{b.label}: {b.text}" for b in payload.kroll_bullets),
-        *(f"{p.label}: {p.text}" for p in payload.projects),
-    ])
+    blob = " ".join(
+        [
+            payload.summary,
+            *(f"{b.label}: {b.text}" for b in payload.adroit_bullets),
+            *(f"{b.label}: {b.text}" for b in payload.kroll_bullets),
+            *(f"{p.label}: {p.text}" for p in payload.projects),
+        ]
+    )
     for metric in re.findall(r"\b\d+(?:\.\d+)?%|\b\d{3,}\+", blob):
         if metric not in facts_text:
             warnings.append(f"Unverified metric token: {metric}")

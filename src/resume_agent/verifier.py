@@ -34,9 +34,7 @@ def verify_payload(payload: Any, facts: dict[str, Any] | None = None) -> None:
     errors: list[str] = []
 
     summary = (
-        payload.get("summary", "")
-        if isinstance(payload, dict)
-        else getattr(payload, "summary", "")
+        payload.get("summary", "") if isinstance(payload, dict) else getattr(payload, "summary", "")
     )
     if not str(summary).strip():
         errors.append("summary: missing text")

@@ -24,7 +24,8 @@ def _parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--dry-run",
         action="store_true",
-        help="Run blocker checks and print resolved paths and estimated tokens without calling the LLM.",
+        help="""Run blocker checks and print resolved paths and 
+        estimated tokens without calling the LLM.""",
     )
     parser.add_argument(
         "--jd",
@@ -48,6 +49,7 @@ def _parse_args() -> argparse.Namespace:
     )
     return parser.parse_args()
 
+
 def _estimate_tokens(text: str, model_name: str) -> tuple[int, str]:
     try:
         import tiktoken
@@ -59,7 +61,6 @@ def _estimate_tokens(text: str, model_name: str) -> tuple[int, str]:
         return len(enc.encode(text)), "tiktoken"
     except ImportError:
         return max(1, (len(text) + 3) // 4), "chars/4 approx"
-
 
 
 def _resolve_repo_path(repo_root: Path, raw_path: str) -> Path:
@@ -125,11 +126,13 @@ def write_cover_letter(repo_root: Path, facts: dict[str, Any], payload: Any) -> 
         return str(val).strip() if val else default
 
     candidate = str(facts.get("candidate_slug") or facts.get("name") or "Akhil_Jajimoggala")
-    slug = "_".join([
-        _slug_part(candidate, "Candidate"),
-        _slug_part(_field("company_slug", "Company"), "Company"),
-        _slug_part(_field("role_slug", "Role"), "Role"),
-    ])
+    slug = "_".join(
+        [
+            _slug_part(candidate, "Candidate"),
+            _slug_part(_field("company_slug", "Company"), "Company"),
+            _slug_part(_field("role_slug", "Role"), "Role"),
+        ]
+    )
 
     build_dir = repo_root / "build"
     app_dir = repo_root / "applications"
