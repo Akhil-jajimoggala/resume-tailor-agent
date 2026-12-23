@@ -1,6 +1,7 @@
 import json
 import os
 import re
+
 from .schemas import Bullet, TailoredResume
 
 OPENROUTER_BASE_URL = "https://openrouter.ai/api/v1"
@@ -49,7 +50,6 @@ SYSTEM_PROMPT = """You are a custom resume crafter for DevOps/Cloud roles. Follo
    - Before returning JSON, self-audit: (a) Step 0 track selection and SC/DV / 4+ yr check, (b) core-values restraint, (c) proof-of-skill backing for every added Technical Skill, (d) zero invented metrics/dates/roles and no legacy PDF filename, (e) intact LinkedIn/GitHub URLs, and (f) exact 6/3/4/3 slot counts for 1-page rendering."""
 
 
-
 def _strip_code_fences(raw: str) -> str:
     text = raw.strip()
     text = re.sub(r"^```(?:json)?\s*", "", text, flags=re.IGNORECASE)
@@ -73,22 +73,38 @@ def _mock_tailor(facts: dict) -> TailoredResume:
             Bullet(label="Methodologies", text=facts.get("skills_methodologies", "")),
         ],
         adroit_bullets=[
-            Bullet(label="Infrastructure Provisioning", text="Configured Linux and virtualised environments."),
-            Bullet(label="CI/CD Optimisation", text="Maintained automated GitHub Actions workflows."),
+            Bullet(
+                label="Infrastructure Provisioning",
+                text="Configured Linux and virtualised environments.",
+            ),
+            Bullet(
+                label="CI/CD Optimisation", text="Maintained automated GitHub Actions workflows."
+            ),
             Bullet(label="Operations Support", text="Implemented monitoring and incident triage."),
         ],
         kroll_bullets=[
-            Bullet(label="Release Automation", text="Automated CI/CD pipelines across 150+ enterprise apps."),
-            Bullet(label="Orchestration", text="Supported containerised microservices deployments."),
+            Bullet(
+                label="Release Automation",
+                text="Automated CI/CD pipelines across 150+ enterprise apps.",
+            ),
+            Bullet(
+                label="Orchestration", text="Supported containerised microservices deployments."
+            ),
             Bullet(label="DevSecOps", text="Integrated static analysis and IAM controls."),
-            Bullet(label="Reliability", text="Reduced build execution failures via root-cause analysis."),
+            Bullet(
+                label="Reliability",
+                text="Reduced build execution failures via root-cause analysis.",
+            ),
         ],
         projects=[
             Bullet(label="Multi-Region AWS", text="Deployed active-passive AWS architecture."),
-            Bullet(label="LLM Benchmark", text="Benchmarked serverless vs containerised inference."),
+            Bullet(
+                label="LLM Benchmark", text="Benchmarked serverless vs containerised inference."
+            ),
             Bullet(label="Cloud Run ML", text="Containerised low-latency inference service."),
         ],
     )
+
 
 def _slugify(value: str, fallback: str) -> str:
     cleaned = re.sub(r"[^A-Za-z0-9]+", "_", value.strip()).strip("_")
@@ -115,7 +131,7 @@ def tailor_resume(jd_text: str, facts: dict, model: str, include_cl: bool) -> Ta
     provider = os.getenv("LLM_PROVIDER", "mock").strip().lower()
     if provider == "mock":
         return _mock_tailor(facts)
-    
+
     if provider == "gemini":
         api_key = (os.getenv("GEMINI_API_KEY") or os.getenv("OPENAI_API_KEY") or "").strip()
         if not api_key:
@@ -125,7 +141,9 @@ def tailor_resume(jd_text: str, facts: dict, model: str, include_cl: bool) -> Ta
     elif provider == "openrouter":
         api_key = (os.getenv("OPENROUTER_API_KEY") or os.getenv("OPENAI_API_KEY") or "").strip()
         if not api_key:
-            raise RuntimeError("Set OPENROUTER_API_KEY or OPENAI_API_KEY, or run with LLM_PROVIDER=mock.")
+            raise RuntimeError(
+                "Set OPENROUTER_API_KEY or OPENAI_API_KEY, or run with LLM_PROVIDER=mock."
+            )
         base_url = (os.getenv("OPENAI_BASE_URL") or OPENROUTER_BASE_URL).strip()
         chosen_model = (model or os.getenv("MODEL_NAME") or "openrouter/free").strip()
         if (
@@ -146,14 +164,15 @@ def tailor_resume(jd_text: str, facts: dict, model: str, include_cl: bool) -> Ta
             {"role": "system", "content": SYSTEM_PROMPT},
             {
                 "role": "user",
-                "content": json.dumps({
-                    "include_cover_letter": include_cl,
-                    "master_facts": facts,
-                    "jd": jd_text,
-                }),
+                "content": json.dumps(
+                    {
+                        "include_cover_letter": include_cl,
+                        "master_facts": facts,
+                        "jd": jd_text,
+                    }
+                ),
             },
         ],
     )
     content = resp.choices[0].message.content or ""
     return _parse_tailored_resume(content, jd_text)
-    

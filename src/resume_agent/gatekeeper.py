@@ -1,5 +1,5 @@
-from dataclasses import dataclass
 import re
+from dataclasses import dataclass
 
 _CLEARANCE_PATTERNS = [
     r"\b(?:sc|dv)\s+clearance\b",
@@ -19,7 +19,7 @@ _PREFERRED_RE = re.compile(r"\b(?:preferred|nice[- ]to[- ]have|desirable|bonus)\
 
 @dataclass(frozen=True)
 class BlockerMatch:
-    category: str   # "clearance" | "experience"
+    category: str  # "clearance" | "experience"
     line: str
     preferred_only: bool
 

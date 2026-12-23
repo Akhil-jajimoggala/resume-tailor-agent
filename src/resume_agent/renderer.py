@@ -1,9 +1,11 @@
 import json
 import re
 import subprocess
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
+
 from docxtpl import DocxTemplate
+
 from .schemas import TailoredResume
 
 
@@ -44,14 +46,24 @@ def render_outputs(root: Path, facts: dict, payload: TailoredResume) -> Path:
     doc.save(scratch_docx)
 
     subprocess.run(
-        ["soffice", "--headless", "--convert-to", "pdf", str(scratch_docx), "--outdir", str(build_dir)],
+        [
+            "soffice",
+            "--headless",
+            "--convert-to",
+            "pdf",
+            str(scratch_docx),
+            "--outdir",
+            str(build_dir),
+        ],
         check=True,
     )
-    final_pdf = out_dir / f"Akhil_Jajimoggala_{_slug(payload.company_slug)}_{_slug(payload.role_slug)}.pdf"
+    final_pdf = (
+        out_dir / f"Akhil_Jajimoggala_{_slug(payload.company_slug)}_{_slug(payload.role_slug)}.pdf"
+    )
     (build_dir / "current_resume.pdf").replace(final_pdf)
 
     record = {
-        "timestamp": datetime.now(timezone.utc).isoformat(),
+        "timestamp": datetime.now(UTC).isoformat(),
         "pdf": str(final_pdf),
         "match_score": payload.match_score,
         "missing_keywords": payload.missing_keywords,

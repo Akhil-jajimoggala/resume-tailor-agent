@@ -23,7 +23,7 @@ class TailoredResume(BaseModel):
     cover_letter: str | None = None
 
     @model_validator(mode="after")
-    def validate_slot_counts(self) -> "TailoredResume":
+    def validate_slot_counts(self) -> TailoredResume:
         expected = {
             "skills": 6,
             "adroit_bullets": 3,
