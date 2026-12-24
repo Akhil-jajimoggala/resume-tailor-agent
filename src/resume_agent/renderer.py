@@ -17,6 +17,10 @@ class RenderedArtifacts:
     resume_pdf_bytes: bytes
     cover_pdf_bytes: bytes | None = None
 
+@dataclass(frozen=True)
+class RenderedSnapshotBytes:
+    resume_pdf_bytes: bytes
+    cover_pdf_bytes: bytes | None = None
 
 def load_rendered_artifacts(
     resume_pdf_path: Path,
