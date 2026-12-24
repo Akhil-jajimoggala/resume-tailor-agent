@@ -54,8 +54,6 @@ def check_jd_blockers(jd_text: str) -> list[BlockerMatch]:
 def evaluate_gatekeeper(jd_text: str) -> tuple[list[str], list[dict[str, object]]]:
     """Return (hard_blockers, all_matches_as_dicts)."""
     matches = check_jd_blockers(jd_text)
-    hard_blockers = [
-        f"[{m.category}] {m.line}" for m in matches if not m.preferred_only
-    ]
+    hard_blockers = [f"[{m.category}] {m.line}" for m in matches if not m.preferred_only]
     serialized = [m.to_dict() for m in matches]
     return hard_blockers, serialized

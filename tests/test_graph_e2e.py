@@ -18,9 +18,7 @@ def test_run_gatekeeper_blocks_clearance_and_allows_preferred() -> None:
     assert blocked.reason is not None
     assert "clearance" in blocked.reason.lower()
 
-    preferred_only = run_gatekeeper(
-        "DV clearance preferred, not required.\n4+ years preferred."
-    )
+    preferred_only = run_gatekeeper("DV clearance preferred, not required.\n4+ years preferred.")
     assert preferred_only.blocked is False
     assert preferred_only.reason is None
 

@@ -5,8 +5,12 @@ from resume_agent.revisions import create_revision_snapshot
 
 
 def test_immutable_revisions_and_cover_toggle(tmp_path: Path) -> None:
-    scoring = {"match_score": 80, "keywords": ["Python"], 
-               "matched_keywords": ["Python"], "missing_gaps": []}
+    scoring = {
+        "match_score": 80,
+        "keywords": ["Python"],
+        "matched_keywords": ["Python"],
+        "missing_gaps": [],
+    }
 
     v1 = create_revision_snapshot(
         data_root=tmp_path,
