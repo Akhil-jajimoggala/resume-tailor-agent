@@ -16,5 +16,7 @@ history.jsonl
 build/
 applications/
 templates/
+web/node_modules/
+web/dist/
 examples/
 .
