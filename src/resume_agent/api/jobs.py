@@ -1,14 +1,15 @@
 from __future__ import annotations
 
 import asyncio
+from collections.abc import Awaitable, Callable
 from dataclasses import dataclass, field
-from datetime import datetime, timezone
-from enum import Enum
-from typing import Any, Awaitable, Callable
+from datetime import UTC, datetime
+from enum import StrEnum
+from typing import Any
 from uuid import uuid4
 
 
-class JobStage(str, Enum):
+class JobStage(StrEnum):
     QUEUED = "queued"
     GATEKEEPER = "gatekeeper"
     LLM = "llm"
@@ -26,10 +27,10 @@ class JobRecord:
     app_id: str
     stage: JobStage = JobStage.QUEUED
     created_at: str = field(
-        default_factory=lambda: datetime.now(timezone.utc).isoformat()
+        default_factory=lambda: datetime.now(UTC).isoformat()
     )
     updated_at: str = field(
-        default_factory=lambda: datetime.now(timezone.utc).isoformat()
+        default_factory=lambda: datetime.now(UTC).isoformat()
     )
     result: dict[str, Any] | None = None
     error: str | None = None
@@ -66,7 +67,7 @@ class JobStore:
             rec = self._jobs.get(job_id)
             if rec is not None:
                 rec.stage = stage
-                rec.updated_at = datetime.now(timezone.utc).isoformat()
+                rec.updated_at = datetime.now(UTC).isoformat()
 
     async def finish(
         self,
@@ -82,7 +83,7 @@ class JobStore:
                 rec.stage = stage
                 rec.result = result
                 rec.error = error
-                rec.updated_at = datetime.now(timezone.utc).isoformat()
+                rec.updated_at = datetime.now(UTC).isoformat()
 
     def enqueue(
         self,

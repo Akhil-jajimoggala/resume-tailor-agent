@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import json
 import re
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -102,7 +102,7 @@ def create_application(
         app_id = f"{base_id}-{counter}"
         counter += 1
 
-    now = datetime.now(timezone.utc).isoformat()
+    now = datetime.now(UTC).isoformat()
     app_dir = apps_dir / app_id
     (app_dir / "revisions").mkdir(parents=True, exist_ok=False)
     meta = {

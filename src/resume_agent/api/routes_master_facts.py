@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import json
 import shutil
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -49,7 +49,7 @@ def put_master_facts(payload: MasterFactsPayload, request: Request) -> dict[str,
     if facts_path.exists():
         backups_dir = data_root / "backups" / "master_facts"
         backups_dir.mkdir(parents=True, exist_ok=True)
-        stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+        stamp = datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ")
         backup_path = backups_dir / f"master_facts_{stamp}.json"
         shutil.copy2(facts_path, backup_path)
 
