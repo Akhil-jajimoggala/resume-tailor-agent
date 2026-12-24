@@ -1,32 +1,21 @@
+from __future__ import annotations
+
 import json
 import re
 import subprocess
-from datetime import UTC, datetime
 from dataclasses import dataclass
+from datetime import UTC, datetime
 from pathlib import Path
+
 from docxtpl import DocxTemplate
+
 from .schemas import TailoredResume
 
 
 @dataclass(frozen=True)
-class RenderedArtifacts:
+class RenderedSnapshotBytes:
     resume_pdf_bytes: bytes
     cover_pdf_bytes: bytes | None = None
-
-
-def load_rendered_artifacts(
-    resume_pdf_path: Path,
-    include_cover_letter: bool,
-    cover_pdf_path: Path | None = None,
-) -> RenderedArtifacts:
-    resume_bytes = resume_pdf_path.read_bytes()
-    cover_bytes: bytes | None = None
-    if include_cover_letter and cover_pdf_path is not None and cover_pdf_path.exists():
-        cover_bytes = cover_pdf_path.read_bytes()
-    return RenderedArtifacts(
-        resume_pdf_bytes=resume_bytes,
-        cover_pdf_bytes=cover_bytes,
-    )
 
 
 def read_rendered_snapshot_bytes(
@@ -44,6 +33,19 @@ def read_rendered_snapshot_bytes(
         cover_pdf_bytes=cover_bytes,
     )
 
+def load_rendered_artifacts(
+    resume_pdf_path: Path,
+    include_cover_letter: bool,
+    cover_pdf_path: Path | None = None,
+) -> RenderedArtifacts:
+    resume_bytes = resume_pdf_path.read_bytes()
+    cover_bytes: bytes | None = None
+    if include_cover_letter and cover_pdf_path is not None and cover_pdf_path.exists():
+        cover_bytes = cover_pdf_path.read_bytes()
+    return RenderedArtifacts(
+        resume_pdf_bytes=resume_bytes,
+        cover_pdf_bytes=cover_bytes,
+    )
 
 def _slug(value: str) -> str:
     return re.sub(r"[^A-Za-z0-9]+", "_", value).strip("_") or "Role"
