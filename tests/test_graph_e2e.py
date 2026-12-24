@@ -18,9 +18,7 @@ def test_run_gatekeeper_blocks_clearance_and_allows_preferred() -> None:
     assert blocked.reason is not None
     assert "clearance" in blocked.reason.lower()
 
-    preferred_only = run_gatekeeper(
-        "DV clearance preferred, not required.\n4+ years preferred."
-    )
+    preferred_only = run_gatekeeper("DV clearance preferred, not required.\n4+ years preferred.")
     assert preferred_only.blocked is False
     assert preferred_only.reason is None
 
@@ -97,9 +95,7 @@ def test_finalize_snapshot_blocked_forced_and_v2_immutability(
 
     v1_manifest = json.loads(v1.manifest_path.read_text(encoding="utf-8"))
     rev_value = (
-        v1_manifest.get("rev_id")
-        or v1_manifest.get("revision")
-        or v1_manifest.get("version")
+        v1_manifest.get("rev_id") or v1_manifest.get("revision") or v1_manifest.get("version")
     )
     if rev_value is not None:
         assert rev_value == "v1"
@@ -115,10 +111,7 @@ def test_finalize_snapshot_blocked_forced_and_v2_immutability(
     else:
         raw_warnings = v1_verifier
 
-    messages = [
-        item["message"] if isinstance(item, dict) else str(item)
-        for item in raw_warnings
-    ]
+    messages = [item["message"] if isinstance(item, dict) else str(item) for item in raw_warnings]
     assert "Check latency claim" in messages
     assert "Unverified metric token: 10x" in messages
 

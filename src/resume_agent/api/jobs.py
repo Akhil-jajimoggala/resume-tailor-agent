@@ -26,12 +26,8 @@ class JobRecord:
     job_id: str
     app_id: str
     stage: JobStage = JobStage.QUEUED
-    created_at: str = field(
-        default_factory=lambda: datetime.now(UTC).isoformat()
-    )
-    updated_at: str = field(
-        default_factory=lambda: datetime.now(UTC).isoformat()
-    )
+    created_at: str = field(default_factory=lambda: datetime.now(UTC).isoformat())
+    updated_at: str = field(default_factory=lambda: datetime.now(UTC).isoformat())
     result: dict[str, Any] | None = None
     error: str | None = None
 

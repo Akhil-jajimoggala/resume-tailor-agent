@@ -20,6 +20,7 @@ from resume_agent.renderer import read_rendered_snapshot_bytes
 
 LOCAL_HOST = "127.0.0.1"
 
+
 async def default_pipeline_runner(
     *,
     data_root: Path,
@@ -98,6 +99,7 @@ async def default_pipeline_runner(
         "status": "completed",
         "rev_id": snapshot.rev_id if snapshot else None,
     }
+
 
 def create_app(
     *,
