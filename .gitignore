@@ -5,6 +5,8 @@ __pycache__/
 *.py[cod]
 *.pyc
 .pytest_cache/
+.ruff_cache
+.data/
 
 # Local secrets, personal facts, and generated outputs
 .env
@@ -15,3 +17,4 @@ build/
 applications/
 templates/
 examples/
+.

@@ -88,16 +88,30 @@ def test_finalize_snapshot_blocked_forced_and_v2_immutability(
     )
     assert v1 is not None
     assert v1.rev_id == "v1"
+    assert v1.manifest_path.exists()
+    assert v1.verifier_path.exists()
     assert v1.resume_pdf.read_bytes() == b"%PDF-1.4 v1-resume"
     assert not v1.cover_pdf.exists()
 
     v1_manifest = json.loads(v1.manifest_path.read_text(encoding="utf-8"))
+    rev_value = (
+        v1_manifest.get("rev_id") or v1_manifest.get("revision") or v1_manifest.get("version")
+    )
+    if rev_value is not None:
+        assert rev_value == "v1"
     assert v1_manifest["force_blockers"] is True
     assert v1_manifest["has_cover_letter_pdf"] is False
     assert v1_manifest["warning_count"] == 2
 
     v1_verifier = json.loads(v1.verifier_path.read_text(encoding="utf-8"))
-    messages = [item["message"] for item in v1_verifier["warnings"]]
+    if isinstance(v1_verifier, dict):
+        if "passed" in v1_verifier:
+            assert v1_verifier["passed"] is False
+        raw_warnings = v1_verifier.get("warnings", [])
+    else:
+        raw_warnings = v1_verifier
+
+    messages = [item["message"] if isinstance(item, dict) else str(item) for item in raw_warnings]
     assert "Check latency claim" in messages
     assert "Unverified metric token: 10x" in messages
 
@@ -121,6 +135,14 @@ def test_finalize_snapshot_blocked_forced_and_v2_immutability(
     )
     assert v2 is not None
     assert v2.rev_id == "v2"
+    assert v2.resume_pdf.read_bytes() == b"%PDF-1.4 v2-resume"
     assert v2.cover_pdf.read_bytes() == b"%PDF-1.4 v2-cover"
+
+    v2_manifest = json.loads(v2.manifest_path.read_text(encoding="utf-8"))
+    assert v2_manifest["has_cover_letter_pdf"] is True
+    assert v2_manifest["force_blockers"] is False
+
+    # v1 remains untouched after v2 creation.
     assert v1.resume_pdf.read_bytes() == b"%PDF-1.4 v1-resume"
     assert not v1.cover_pdf.exists()
+    assert json.loads(v1.manifest_path.read_text(encoding="utf-8")) == v1_manifest
