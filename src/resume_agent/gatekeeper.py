@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 import re
 from dataclasses import dataclass
 
@@ -14,7 +16,10 @@ _EXP_PATTERNS = [
     r"\bfour\s+or\s+more\s+years?\b",
 ]
 
-_PREFERRED_RE = re.compile(r"\b(?:preferred|nice[- ]to[- ]have|desirable|bonus)\b", re.IGNORECASE)
+_PREFERRED_RE = re.compile(
+    r"\b(?:preferred|nice[- ]to[- ]have|desirable|bonus)\b",
+    re.IGNORECASE,
+)
 
 
 @dataclass(frozen=True)
@@ -22,6 +27,13 @@ class BlockerMatch:
     category: str  # "clearance" | "experience"
     line: str
     preferred_only: bool
+
+    def to_dict(self) -> dict[str, object]:
+        return {
+            "category": self.category,
+            "line": self.line,
+            "preferred_only": self.preferred_only,
+        }
 
 
 def check_jd_blockers(jd_text: str) -> list[BlockerMatch]:
@@ -37,3 +49,11 @@ def check_jd_blockers(jd_text: str) -> list[BlockerMatch]:
         if any(re.search(p, line, flags=re.IGNORECASE) for p in _EXP_PATTERNS):
             matches.append(BlockerMatch("experience", line, preferred_only))
     return matches
+
+
+def evaluate_gatekeeper(jd_text: str) -> tuple[list[str], list[dict[str, object]]]:
+    """Return (hard_blockers, all_matches_as_dicts)."""
+    matches = check_jd_blockers(jd_text)
+    hard_blockers = [f"[{m.category}] {m.line}" for m in matches if not m.preferred_only]
+    serialized = [m.to_dict() for m in matches]
+    return hard_blockers, serialized
