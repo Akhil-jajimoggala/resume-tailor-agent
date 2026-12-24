@@ -10,9 +10,94 @@ from resume_agent.api.jobs import JobStore
 from resume_agent.api.routes_applications import router as applications_router
 from resume_agent.api.routes_master_facts import router as master_facts_router
 from resume_agent.api.routes_revisions import router as revisions_router
+from resume_agent.graph import (
+    VerificationReport,
+    finalize_revision_snapshot,
+    run_gatekeeper,
+    verify_grounding,
+)
+from resume_agent.renderer import read_rendered_snapshot_bytes
 
 LOCAL_HOST = "127.0.0.1"
 
+async def default_pipeline_runner(
+    *,
+    data_root: Path,
+    app_id: str,
+    jd_text: str,
+    master_facts: dict,
+    include_cover_letter: bool,
+    force_blockers: bool,
+    report_stage,
+) -> dict:
+    from resume_agent.api.jobs import JobStage
+
+    await report_stage(JobStage.GATEKEEPER)
+    gate = run_gatekeeper(jd_text)
+    if gate.blocked and not force_blockers:
+        return {
+            "status": "blocked",
+            "reason": gate.reason or "Blocked by gatekeeper rules",
+        }
+
+    await report_stage(JobStage.VERIFIER)
+    report = verify_grounding(master_facts, jd_text)
+
+    await report_stage(JobStage.RENDERER)
+    app_dir = data_root / "applications" / app_id
+    resume_pdf = app_dir / "_draft_resume.pdf"
+    cover_pdf = app_dir / "_draft_cover_letter.pdf"
+    if not resume_pdf.exists():
+        resume_pdf.write_bytes(b"%PDF-1.4 draft-resume")
+    if include_cover_letter and not cover_pdf.exists():
+        cover_pdf.write_bytes(b"%PDF-1.4 draft-cover")
+
+    _ = read_rendered_snapshot_bytes(
+        resume_pdf,
+        include_cover_letter=include_cover_letter,
+        cover_pdf_path=cover_pdf if include_cover_letter else None,
+    )
+
+    verifier_report = (
+        report
+        if isinstance(report, VerificationReport)
+        else VerificationReport(passed=True, warnings=[])
+    )
+    snapshot = finalize_revision_snapshot(
+        data_root=data_root,
+        app_id=app_id,
+        jd_text=jd_text,
+        master_facts=master_facts,
+        gatekeeper_result=gate,
+        verification_report=verifier_report,
+        final_pdf=resume_pdf,
+        include_cover_letter=include_cover_letter,
+        force_blockers=force_blockers,
+        cover_pdf_path=cover_pdf if include_cover_letter else None,
+    )
+
+    await report_stage(JobStage.SNAPSHOT)
+    verifier_report = (
+        report
+        if isinstance(report, VerificationReport)
+        else VerificationReport(passed=True, warnings=[])
+    )
+    snapshot = finalize_revision_snapshot(
+        data_root=data_root,
+        app_id=app_id,
+        jd_text=jd_text,
+        master_facts=master_facts,
+        gatekeeper_result=gate,
+        verification_report=verifier_report,
+        final_pdf=resume_pdf,
+        include_cover_letter=include_cover_letter,
+        force_blockers=force_blockers,
+        cover_pdf_path=cover_pdf if include_cover_letter else None,
+    )
+    return {
+        "status": "completed",
+        "rev_id": snapshot.rev_id if snapshot else None,
+    }
 
 def create_app(
     *,
