@@ -13,9 +13,10 @@ from .schemas import TailoredResume
 
 
 @dataclass(frozen=True)
-class RenderedSnapshotBytes:
+class RenderedArtifacts:
     resume_pdf_bytes: bytes
     cover_pdf_bytes: bytes | None = None
+
 
 def load_rendered_artifacts(
     resume_pdf_path: Path,
